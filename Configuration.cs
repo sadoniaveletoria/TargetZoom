@@ -64,6 +64,8 @@ public sealed class Configuration : IPluginConfiguration
     // 0 = everyone, 1 = any sync, 2 = Player Sync only, 3 = Lightless only
     public int ListSyncFilter { get; set; } = 0;
     public bool ListShowSyncBadge { get; set; } = true;
+    // Mark people in the list who currently have you targeted.
+    public bool ListShowTargetingMe { get; set; } = true;
 
     // ---- Server info bar (top bar) ----
     public bool ShowDtrEntry { get; set; } = true;

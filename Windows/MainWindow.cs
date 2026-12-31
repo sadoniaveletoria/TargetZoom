@@ -28,7 +28,7 @@ public sealed class MainWindow : Window
     private bool focusTellInput;
     private Theme.Scope? theme;
 
-    private record struct Entry(ICharacter Character, ulong Id, string Name, string Subtitle, uint IconId, float Distance, SyncSource Sync);
+    private record struct Entry(ICharacter Character, ulong Id, string Name, string Subtitle, uint IconId, float Distance, SyncSource Sync, bool TargetingMe);
 
     private static readonly string[] SyncFilterLabels = ["Everyone", "Any sync", "Player Sync", "Lightless"];
 
@@ -476,10 +476,24 @@ public sealed class MainWindow : Window
             var pPos = new Vector2(right - pill.X, start.Y + (height - pill.Y) / 2f);
             dl.AddRect(pPos, pPos + pill, Theme.U32(col with { W = 0.6f }), pill.Y / 2f, ImDrawFlags.None, 1f);
             dl.AddText(pPos + new Vector2(6 * s, 2 * s), Theme.U32(col), label);
+            right = pPos.X - 6 * s;
+        }
+
+        // "targeting you" marker: a filled rose pill with an eye
+        if (plugin.Config.ListShowTargetingMe && e.TargetingMe)
+        {
+            var iconSz = Theme.IconSize(FontAwesomeIcon.Eye);
+            var pill = new Vector2(iconSz.X + 14 * s, line + 4 * s);
+            var pPos = new Vector2(right - pill.X, start.Y + (height - pill.Y) / 2f);
+            dl.AddRectFilled(pPos, pPos + pill, Theme.U32(Theme.Accent with { W = 0.22f }), pill.Y / 2f);
+            Theme.DrawIcon(dl, FontAwesomeIcon.Eye, pPos + (pill - iconSz) / 2f, Theme.Accent);
         }
 
         if (hovered && !ImGui.IsPopupOpen(popupId))
-            ImGui.SetTooltip(isZoomed ? "Double-click to stop · Right-click for options" : "Double-click to zoom in · Right-click for options");
+        {
+            var hint = isZoomed ? "Double-click to stop · Right-click for options" : "Double-click to zoom in · Right-click for options";
+            ImGui.SetTooltip(e.TargetingMe && plugin.Config.ListShowTargetingMe ? "Targeting you\n" + hint : hint);
+        }
 
         DrawRowMenu(e, popupId, isZoomed);
     }
@@ -649,7 +663,8 @@ public sealed class MainWindow : Window
             if (SyncFilterActive && !PassesSyncFilter(sync, config.ListSyncFilter))
                 continue;
 
-            list.Add(new Entry(character, obj.GameObjectId, name, Subtitle(character), JobIcon(character), distance, sync));
+            var targetingMe = obj.TargetObjectId == local.GameObjectId;
+            list.Add(new Entry(character, obj.GameObjectId, name, Subtitle(character), JobIcon(character), distance, sync, targetingMe));
         }
 
         return config.ListSortByName

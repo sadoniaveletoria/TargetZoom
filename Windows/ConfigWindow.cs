@@ -235,6 +235,14 @@ public sealed class ConfigWindow : Window
             changed = true;
         }
 
+        var targetingMe = c.ListShowTargetingMe;
+        if (Theme.Toggle("Mark people who are targeting me", ref targetingMe,
+                "Shows a rose eye on anyone in the list who currently has you targeted."))
+        {
+            c.ListShowTargetingMe = targetingMe;
+            changed = true;
+        }
+
         // ---- Server info bar ----
         Theme.SectionHeader(FontAwesomeIcon.WindowMaximize, "Top bar");
 
